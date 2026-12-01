@@ -68,6 +68,13 @@ class FederalFilamentCartPage extends Page implements HasForms
     public ?Cart             $cart                  = null;
     public float             $totalPrice;
 
+    // A tela já tem o próprio título; sem o cabeçalho padrão do Filament.
+    public function getHeading(): string
+    {
+        return '';
+    }
+
+
     public
     function getLayout(): string
     {

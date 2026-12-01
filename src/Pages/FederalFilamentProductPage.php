@@ -51,6 +51,13 @@ class FederalFilamentProductPage extends Page implements HasForms
         return $this->product['name'] ?? parent::getTitle();
     }
 
+    // A tela já tem o próprio título; sem o cabeçalho padrão do Filament.
+    public function getHeading(): string
+    {
+        return '';
+    }
+
+
     public
     function getLayout(): string
     {

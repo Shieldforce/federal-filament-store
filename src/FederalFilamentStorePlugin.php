@@ -18,6 +18,16 @@ class FederalFilamentStorePlugin implements Plugin
 {
     public string $labelGroupSidebar = "Loja";
 
+    /**
+     * Cor de destaque da loja (paleta do Filament, ex.: Color::Orange, ou hex).
+     * Sem cor definida, a loja usa a cor primária do painel onde está instalada.
+     */
+    protected array|string|null $color = null;
+
+    protected ?string $storeTitle = null;
+
+    protected ?string $storeSubtitle = null;
+
     public
     function getId(): string
     {
@@ -129,6 +139,9 @@ class FederalFilamentStorePlugin implements Plugin
         Panel $panel
     ): void {
         config()->set('federal-filament-store.sidebar_group', $this->labelGroupSidebar);
+        config()->set('federal-filament-store.palette', $this->getColor());
+        config()->set('federal-filament-store.store_title', $this->storeTitle);
+        config()->set('federal-filament-store.store_subtitle', $this->storeSubtitle);
     }
 
     public static
@@ -158,5 +171,38 @@ class FederalFilamentStorePlugin implements Plugin
     function getLabelGroupSidebar()
     {
         return $this->labelGroupSidebar;
+    }
+
+    public
+    function color(
+        array|string $color
+    ): static {
+        $this->color = $color;
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, string>|null  tons 50..950 em "r, g, b"
+     */
+    public
+    function getColor(): ?array
+    {
+        if (is_string($this->color)) {
+            return \Filament\Support\Colors\Color::hex($this->color);
+        }
+
+        return $this->color;
+    }
+
+    public
+    function storeTexts(
+        ?string $title = null,
+        ?string $subtitle = null
+    ): static {
+        $this->storeTitle = $title;
+        $this->storeSubtitle = $subtitle;
+
+        return $this;
     }
 }

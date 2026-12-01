@@ -1,108 +1,131 @@
-<x-filament::page class="!max-w-full !p-0">
-    <div class="w-full flex flex-col md:flex-row gap-6">
+@php
+    $storeTitle = config('federal-filament-store.store_title') ?: 'Produtos personalizados para a sua marca';
+    $storeSubtitle = config('federal-filament-store.store_subtitle')
+        ?: 'Escolha o produto, envie a sua arte e acompanhe o pedido até a entrega.';
+    $products = $this->paginatedProducts;
+    $placeholder = asset('vendor/federal-filament-store/files/not-products-image.png');
+    $priceOptions = [
+        2 => 'Até R$ 100',
+        3 => 'R$ 101 a R$ 500',
+        4 => 'R$ 501 a R$ 1.000',
+        5 => 'R$ 1.001 a R$ 5.000',
+        6 => 'Acima de R$ 5.000',
+    ];
+@endphp
 
-        {{-- SIDEBAR --}}
-        <div class="md:w-[480px] lg:w-[520px] xl:w-[560px] md:flex-none pl-6 filtros-store-ec">
-            <x-filament::section class="!max-w-[480px] w-full !rounded-none">
-                {{ $this->form }}
+<x-filament::page class="!max-w-full">
+    @include('federal-filament-store::partials.styles')
 
-                <div class="flex mb-3" style="margin-top: 20px !important;">
-                    <x-filament::button
-                        color="danger"
-                        icon="heroicon-o-x-circle"
-                        wire:click="clearFilters"
-                        size="sm"
-                    >
-                        Limpar filtros
-                    </x-filament::button>
-                </div>
-            </x-filament::section>
-        </div>
+    <div class="ffs">
+        <section class="ffs-hero">
+            <span class="ffs-eyebrow">Loja</span>
+            <h1>{{ $storeTitle }}</h1>
+            <p>{{ $storeSubtitle }}</p>
 
-        {{-- PRODUTOS --}}
-        <div class="flex-1 pr-6">
+            <label class="ffs-search">
+                <x-heroicon-o-magnifying-glass />
+                <input
+                    type="search"
+                    placeholder="Buscar por nome ou código"
+                    wire:model.live.debounce.400ms="search"
+                    aria-label="Buscar produtos"
+                >
+            </label>
+        </section>
 
-            {{-- PAGINAÇÃO SUPERIOR --}}
-            <div class="flex justify-between items-center mb-4">
-                <div style="height: 38px;"></div>
-                <div>{{ $this->paginatedProducts->links() }}</div>
+        <div class="ffs-toolbar">
+            <div class="ffs-chips" role="group" aria-label="Categorias">
+                <button
+                    type="button"
+                    class="ffs-chip {{ blank($selectedCategory) ? 'is-active' : '' }}"
+                    wire:click="$set('selectedCategory', null)"
+                >Todos</button>
+
+                @foreach ($productsCategories as $category)
+                    <button
+                        type="button"
+                        class="ffs-chip {{ $selectedCategory === $category['uuid'] ? 'is-active' : '' }}"
+                        wire:click="$set('selectedCategory', '{{ $category['uuid'] }}')"
+                    >{{ $category['name'] }}</button>
+                @endforeach
             </div>
 
-            {{-- GRID DE PRODUTOS --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                @forelse($this->paginatedProducts as $product)
-                    <div
-                        class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
-                                rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition group"
-                        style="border-radius: 10px !important;"
-                    >
+            <div class="ffs-toolbar-end">
+                <span>
+                    {{ $products->total() }} {{ $products->total() === 1 ? 'produto' : 'produtos' }}
+                </span>
+                <select class="ffs-select" wire:model.live="price_range" aria-label="Faixa de preço">
+                    <option value="">Qualquer preço</option>
+                    @foreach ($priceOptions as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+                @if (filled($search) || filled($selectedCategory) || filled($price_range))
+                    <button type="button" class="ffs-link-btn" wire:click="clearFilters">Limpar filtros</button>
+                @endif
+            </div>
+        </div>
 
-                        <div class="relative overflow-hidden" style="height: 170px !important; padding: 1px;">
-                            <img
-                                style="height: auto !important;"
-                                src="{{ $product['image']
-                                        ? asset("storage/{$product['image']}")
-                                        : asset('vendor/federal-filament-store/files/not-products-image.png') }}"
-                                class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
+        @if ($products->count())
+            <div class="ffs-grid">
+                @foreach ($products as $product)
+                    @php
+                        $image = $product['image'] ? asset("storage/{$product['image']}") : $placeholder;
+                        $category = $product['categories'][0]['name'] ?? null;
+                        $minAmount = (int) ($product['min_amount'] ?? 0);
+                    @endphp
+
+                    <a
+                        class="ffs-card"
+                        href="/admin/ffs-product/{{ $product['uuid'] }}"
+                        wire:key="p-{{ $product['uuid'] }}"
+                    >
+                        <div class="ffs-card-media">
+                            <img src="{{ $image }}" alt="{{ $product['name'] }}" loading="lazy">
+                            @if ($category)
+                                <span class="ffs-tag">{{ $category }}</span>
+                            @endif
                         </div>
 
-                        <div class="p-4 flex flex-col gap-3">
-                            <h3 class="font-semibold text-lg" title="{{ Str::limit($product['name'], 300) }}">{{ Str::limit($product['name'], 25) }}</h3>
-                            <p class="text-gray-500 text-sm">{{ $product['code'] ? Str::limit($product['code'], 17) : '' }}</p>
+                        <div class="ffs-card-body">
+                            <h3 class="ffs-card-title" title="{{ $product['name'] }}">{{ $product['name'] }}</h3>
+                            @if ($product['code'])
+                                <span class="ffs-card-code">Código {{ $product['code'] }}</span>
+                            @endif
 
-                            <div class="flex items-center justify-between mt-auto pt-2">
-                                <span class="text-base font-bold" style="color: darkgreen !important;">
-                                    R$ {{ number_format($product['price'], 2, ',', '.') }}
+                            <div class="ffs-card-foot">
+                                <div>
+                                    <span class="ffs-price-label">A partir de</span>
+                                    <span class="ffs-price">
+                                        R$ {{ number_format((float) $product['price'], 2, ',', '.') }}
+                                        <small>/un</small>
+                                    </span>
+                                    @if ($minAmount > 1)
+                                        <div class="ffs-min">Pedido mínimo: {{ $minAmount }} un</div>
+                                    @endif
+                                </div>
+                                <span class="ffs-btn ffs-btn-dark ffs-btn-sm">
+                                    Ver
+                                    <x-heroicon-m-arrow-right />
                                 </span>
-
-                                <x-filament::button
-                                    wire:click="eyeProduct('{{ $product['uuid'] }}')"
-                                    color="primary"
-                                    icon="heroicon-o-shopping-cart"
-                                    size="sm"
-                                >
-                                    Ver detalhes
-                                </x-filament::button>
                             </div>
                         </div>
-
-                    </div>
-                @empty
-                    <div
-                        class="col-span-full flex items-center p-6 bg-white dark:bg-gray-800 border
-                                border-gray-200 dark:border-gray-700 rounded-2xl shadow-md"
-                        {{--style="margin-top: 38px !important;"--}}
-                    >
-
-                        <div class="flex-shrink-0 mr-6">
-                            <img
-                                width="150"
-                                src="{{ asset('vendor/federal-filament-store/files/not-products-image.png') }}"
-                                alt="Nenhum produto encontrado"
-                                class="w-24 h-24 object-contain"
-                            />
-                        </div>
-
-                        <div class="flex flex-col justify-center ml-5" style="margin-left: 30px !important;">
-                            <h3 class="text-gray-600 dark:text-gray-300 text-lg font-semibold mb-1">
-                                Nenhum produto encontrado
-                            </h3>
-                            <p class="text-gray-400 dark:text-gray-500 text-sm">
-                                Tente ajustar os filtros ou buscar por outro termo.
-                            </p>
-                        </div>
-
-                    </div>
-                @endforelse
+                    </a>
+                @endforeach
             </div>
 
-            {{-- PAGINAÇÃO INFERIOR --}}
-            <div class="flex justify-between items-center mt-6">
-                <div style="height: 38px;"></div>
-                <div>{{ $this->paginatedProducts->links() }}</div>
+            @if ($products->hasPages())
+                <div class="ffs-pagination">
+                    <x-filament::pagination :paginator="$products" />
+                </div>
+            @endif
+        @else
+            <div class="ffs-empty">
+                <div class="ffs-empty-icon"><x-heroicon-o-magnifying-glass /></div>
+                <h3>Nenhum produto encontrado</h3>
+                <p>Tente outra palavra ou limpe os filtros para ver todos os produtos.</p>
+                <button type="button" class="ffs-btn ffs-btn-ghost" wire:click="clearFilters">Limpar filtros</button>
             </div>
-
-        </div>
+        @endif
     </div>
 </x-filament::page>

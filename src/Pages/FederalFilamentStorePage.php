@@ -21,7 +21,7 @@ class FederalFilamentStorePage extends Page implements HasForms
     protected static ?string $label              = 'Loja de Produtos';
     protected static ?string $navigationLabel    = 'Loja de Produtos';
     protected static ?string $title              = 'Loja de Produtos';
-    public int               $perPage            = 6;
+    public int               $perPage            = 12;
     public int               $page               = 1;
     public array             $result             = [];
     public array             $categories         = [];
@@ -37,6 +37,13 @@ class FederalFilamentStorePage extends Page implements HasForms
         'price_range'      => ['except' => null],
         'page'             => ['except' => 1],
     ];
+
+    // A tela já tem o próprio título; sem o cabeçalho padrão do Filament.
+    public function getHeading(): string
+    {
+        return '';
+    }
+
 
     public function getLayout(): string
     {
