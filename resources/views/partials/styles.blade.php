@@ -337,6 +337,8 @@
     .ffs .fi-fo-field-wrp-label span { font-weight: 600; }
     .ffs .fi-fo-fieldset { border-radius: 1rem; }
 </style>
+@include('federal-filament-store::partials.confirm')
+
 {{-- No celular o menu lateral do painel começa fechado (senão cobre a loja na primeira visita). --}}
 <script>
     document.addEventListener('alpine:initialized', () => {

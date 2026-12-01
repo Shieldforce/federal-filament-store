@@ -44,8 +44,12 @@
                                             class="ffs-remove"
                                             title="Remover do carrinho"
                                             aria-label="Remover {{ $item['name'] }} do carrinho"
-                                            wire:click="removeItem('{{ $item['uuid'] }}')"
-                                            wire:confirm="Remover {{ $item['name'] }} do carrinho?"
+                                            x-data
+                                            x-on:click="ffsConfirm({
+                                                title: 'Remover do carrinho?',
+                                                text: @js($item['name']),
+                                                confirmText: 'Remover',
+                                            }).then(ok => ok && $wire.removeItem(@js($item['uuid'])))"
                                         ><x-heroicon-o-trash /></button>
                                     </div>
 

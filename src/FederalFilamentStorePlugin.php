@@ -39,6 +39,11 @@ class FederalFilamentStorePlugin implements Plugin
         Panel $panel
     ): void {
         $panel
+            // Confirmações com SweetAlert2 disponíveis em qualquer página do painel.
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::BODY_END,
+                fn () => view('federal-filament-store::partials.confirm'),
+            )
             ->routes(
                 function () {
                     Route::get('/ffs-store', FederalFilamentStorePage::class)
