@@ -28,6 +28,11 @@ class FederalFilamentStorePlugin implements Plugin
 
     protected ?string $storeSubtitle = null;
 
+    // Link "voltar ao site" na barra da loja (desligado se não configurado).
+    protected ?string $siteUrl = null;
+
+    protected string $siteLabel = 'Site';
+
     public
     function getId(): string
     {
@@ -74,6 +79,12 @@ class FederalFilamentStorePlugin implements Plugin
             )
             ->navigationItems(
                 [
+                    NavigationItem::make('site')
+                                  ->visible(fn () => filled($this->siteUrl))
+                                  ->label(fn () => $this->siteLabel)
+                                  ->url(fn () => $this->siteUrl ?? '/')
+                                  ->sort(997)
+                                  ->icon('heroicon-o-globe-alt'),
                     NavigationItem::make('loja')
                                   ->visible()
                                   ->label('Loja')
@@ -207,6 +218,20 @@ class FederalFilamentStorePlugin implements Plugin
     ): static {
         $this->storeTitle = $title;
         $this->storeSubtitle = $subtitle;
+
+        return $this;
+    }
+
+    /**
+     * Mostra na barra da loja um link para voltar ao site do sistema.
+     */
+    public
+    function siteLink(
+        string $url = '/',
+        string $label = 'Site'
+    ): static {
+        $this->siteUrl = $url;
+        $this->siteLabel = $label;
 
         return $this;
     }
